@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>辛辣・嫁タイプ診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 家庭裁判所の鑑定書みたいに冷たく、中身は容赦ない毒舌
+   IDEA: 判定書。最後に朱肉のハンコが「ドン」と押される
+   PICTURE: 巨大な朱色の角印＋4軸の判定メーター
+   COLOUR and TYPE: 白い紙・墨・朱 #d7261e・警告黄 #ffd400 / Dela Gothic One + Zen Kaku Gothic New
+   LAYOUT: 1カラムの書類。設問は1問ずつ大きく、結果は鑑定書のように区切る */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--paper:light-dark(#ffffff,#1b1b1b);--ink:light-dark(#141414,#f1f1f1);--sub:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#141414,#e9e9e9);--shu:#d7261e;--ki:#ffd400;--soft:light-dark(#f3f3f3,#252525)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.tape{background:repeating-linear-gradient(-45deg,var(--ki) 0 22px,#141414 22px 44px);height:14px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,.dela{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,7vw,52px)}
+h2{font-size:clamp(24px,4.5vw,32px)}
+.lead{color:var(--sub);margin:14px 0 0;max-width:60ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.stampbox{display:grid;place-items:center}
+.stampbox svg{width:100%;max-width:300px;height:auto;transform:rotate(-8deg)}
+.btn{appearance:none;border:2px solid var(--line);background:var(--ink);color:var(--bg);font:700 17px/1 "Zen Kaku Gothic New",sans-serif;padding:16px 26px;min-height:52px;border-radius:0;cursor:pointer;box-shadow:5px 5px 0 var(--shu)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--shu)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--shu);outline-offset:3px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0;font-size:14px;color:var(--sub)}
+.meta b{color:var(--ink)}
+.note{font-size:13px;color:var(--sub);margin-top:18px}
+/* quiz */
+.bar{height:8px;background:var(--soft);margin:0 0 26px}.bar i{display:block;height:100%;background:var(--shu);transition:width .3s}
+.qno{font-family:"Dela Gothic One";color:var(--shu);font-size:15px}
+.qtext{font-size:clamp(21px,4vw,28px);font-weight:900;line-height:1.45;margin:8px 0 26px;min-height:3em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:700 16px/1.4 "Zen Kaku Gothic New",sans-serif;padding:14px 16px;min-height:54px;cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt.on{background:var(--ink);color:var(--bg)}
+.opt span{flex:none;width:26px;height:26px;border:2px solid currentColor;display:grid;place-items:center;font-size:13px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+/* result */
+.doc{border:2px solid var(--line);background:var(--paper);position:relative}
+.doc-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding:12px 18px;font-size:13px;font-weight:700}
+.doc-b{padding:clamp(20px,4vw,36px)}
+.rtop{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:20px;align-items:center}
+.code{font-family:"Dela Gothic One";font-size:15px;letter-spacing:.2em;color:var(--shu)}
+.rname{font-size:clamp(30px,6vw,46px);margin:6px 0 10px}
+.catch{font-weight:900;font-size:18px;background:var(--ki);color:#141414;display:inline;padding:2px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hanko{width:170px;height:170px;transform:rotate(-10deg) scale(1);opacity:0}
+.hanko.go{animation:don .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes don{0%{transform:rotate(-10deg) scale(2.4);opacity:0}100%{transform:rotate(-10deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.hanko.go{animation:none;opacity:1}.bar i{transition:none}}
+.sec{border-top:1px dashed var(--line);padding-top:18px;margin-top:22px}
+.sec h3{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.sec h3::before{content:"";width:10px;height:10px;background:var(--shu);flex:none}
+.sec p{margin:0}
+ul.tr{margin:0;padding-left:1.2em}ul.tr li{margin:4px 0}
+.quote{display:grid;gap:8px}
+.quote q{display:block;font-weight:900;font-size:18px;border-left:5px solid var(--shu);padding:4px 12px;background:var(--soft)}
+.quote q::before,.quote q::after{content:""}
+.gauges{display:grid;gap:12px}
+.g{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.g .r{text-align:right}
+.g .t{height:16px;background:var(--soft);position:relative;border:1px solid var(--line)}
+.g .t i{position:absolute;top:0;bottom:0;background:var(--ink)}
+.g .t::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--shu)}
+.g .w{color:var(--shu)}
+.hp{display:flex;align-items:center;gap:12px;font-weight:900}
+.hp .t{flex:1;height:22px;border:2px solid var(--line);background:var(--soft)}
+.hp .t i{display:block;height:100%;background:var(--shu)}
+.hp b{font-family:"Dela Gothic One";font-size:22px;white-space:nowrap}
+.spice{color:var(--shu);font-size:20px;letter-spacing:2px}
+.share{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.share a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.toast{font-size:13px;color:var(--shu);font-weight:700;min-height:1.4em;margin-top:8px}
+/* list */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:20px}
+.card{border:2px solid var(--line);padding:14px;background:var(--paper);cursor:pointer;text-align:left;color:var(--ink);font:inherit;min-height:44px}
+.card:hover{background:var(--soft)}
+.card .code{font-size:12px}
+.card b{display:block;font-size:17px;line-height:1.35;margin:4px 0}
+.card small{color:var(--sub);font-size:13px}
+.card.me{outline:4px solid var(--shu);outline-offset:-2px}
+.axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.axes div{border:1px solid var(--line);padding:10px 12px;font-size:14px}
+.axes b{font-family:"Dela Gothic One";color:var(--shu);font-weight:400}
+[hidden]{display:none!important}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.stampbox{order:-1}.stampbox svg{max-width:200px}.rtop{grid-template-columns:1fr}.hanko{width:130px;height:130px;justify-self:end;margin-top:-10px}.g{grid-template-columns:4.2em minmax(0,1fr) 4.2em;font-size:13px}.axes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="tape"></div>
+
+<section class="band" id="start">
+  <div class="wrap hero">
+    <div>
+      <h1>辛辣・嫁タイプ診断</h1>
+      <p class="lead">24の質問で、あなたの嫁（またはあなた自身）を16タイプに鑑定します。フォローは一切しません。結果に心当たりがあっても、それは診断のせいではありません。</p>
+      <div class="meta"><span>質問 <b>24問</b></span><span>所要 <b>約3分</b></span><span>辛辣度 <b class="spice" style="font-size:15px">●●●●●</b></span></div>
+      <button class="btn" id="go">鑑定をはじめる</button>
+      <p class="note">夫が妻を思い浮かべて答えても、妻が自分で答えてもOK。※エンタメです。実在の誰かを本気で裁くものではありません。</p>
+    </div>
+    <div class="stampbox" aria-hidden="true">
+      <svg viewBox="0 0 220 220"><rect x="10" y="10" width="200" height="200" rx="14" fill="none" stroke="#d7261e" stroke-width="10"/><rect x="24" y="24" width="172" height="172" rx="6" fill="none" stroke="#d7261e" stroke-width="3"/><text x="110" y="100" text-anchor="middle" font-family="Dela Gothic One" font-size="58" fill="#d7261e">要注意</text><text x="110" y="162" text-anchor="middle" font-family="Dela Gothic One" font-size="40" fill="#d7261e">嫁鑑定</text></svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="quiz" hidden>
+  <div class="wrap">
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <div class="qno" id="qno"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="nav"><button class="btn ghost" id="back">← 前の質問</button><span></span></div>
+  </div>
+</section>
+
+<section class="band" id="result" hidden>
+  <div class="wrap">
+    <div class="doc">
+      <div class="doc-h"><span>嫁タイプ鑑定書</span><span id="rdate"></span></div>
+      <div class="doc-b" id="rbody"></div>
+    </div>
+    <div class="share">
+      <a class="btn" id="xshare" href="#" target="_blank" rel="noopener">Xで晒す</a>
+      <button class="btn ghost" id="copy">結果をコピー</button>
+      <button class="btn ghost" id="retry">もう一度鑑定する</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>全16タイプ一覧</h2>
+    <p class="lead">4つの軸の組み合わせで決まります。タップで詳細を表示。</p>
+    <div class="axes">
+      <div><b>爆</b> 爆発型 ／ <b>黙</b> 沈黙型<br>怒りを声で出すか、空気で出すか</div>
+      <div><b>支</b> 支配型 ／ <b>甘</b> 依存型<br>夫を管理するか、夫に寄りかかるか</div>
+      <div><b>正</b> 正論型 ／ <b>被</b> 被害者型<br>理屈で殴るか、涙で殴るか</div>
+      <div><b>外</b> 外面型 ／ <b>内</b> 内弁慶型<br>世間体を気にするか、家でだけ豹変か</div>
+    </div>
+    <div class="grid" id="list"></div>
+  </div>
+</section>
+<div class="tape"></div>
+
+<script>
+{
+const AX=[["爆","黙","爆発","沈黙"],["支","甘","支配","依存"],["正","被","正論","被害者"],["外","内","外面","内弁慶"]];
+// d=+1 なら左の文字（爆/支/正/外）寄り
+const Q=[
+["気に入らないことがあると、その場で声を荒げる",0,1],
+["怒っていても「別に」「なんでもない」と言う",0,-1],
+["食器を置く音・ドアを閉める音で機嫌を表現しがち",0,-1],
+["喧嘩になると、過去の話まで一気にまくし立てる",0,1],
+["不満は口に出さず、LINEの既読スルーや無視で伝える",0,-1],
+["イライラすると、家族全員がビクッとする声量になる",0,1],
+["夫の小遣いやスケジュールは、把握・管理して当然だ",1,1],
+["家事のやり方が自分と違うと、やり直させる",1,1],
+["面倒な手続きや重いものは、基本ぜんぶ夫に任せる",1,-1],
+["夫の飲み会は事前申請制。帰宅時間もこちらが決める",1,1],
+["疲れたら家事は放棄。それを言わずに察してほしい",1,-1],
+["欲しいものは夫が買ってくれるのが当然だと思う",1,-1],
+["夫と言い合いになったら、論理で完全に詰め切る",2,1],
+["「私ばっかり我慢してる」とよく思う",2,-1],
+["夫のミスなら、日時と具体例つきで指摘できる",2,1],
+["喧嘩で劣勢になると泣く（泣けば終わると知っている）",2,-1],
+["「普通は〜でしょ」「常識的に考えて」が口癖だ",2,1],
+["実家や友達に「夫がひどい」とよく相談している",2,-1],
+["人前では「うちの夫、優しいんです」とさらっと言える",3,1],
+["ママ友・職場では温厚キャラで通っている",3,1],
+["店員や義実家には強く出られないが、夫には容赦しない",3,-1],
+["SNSには幸せそうな家族写真をよく上げる",3,1],
+["夫の前でだけ見せる、誰も知らない顔がある",3,-1],
+["外では夫を立てるが、玄関を閉めた瞬間に態度が変わる",3,1]
+];
+const OPT=["めちゃくちゃ当てはまる","やや当てはまる","どちらとも言えない","あまり当てはまらない","まったく当てはまらない"];
+const VAL=[2,1,0,-1,-2];
+const T={
+"爆支正外":["世間体マネージャー 鬼教官妻","夫は「人に見せられる作品」です",5,
+"夫を自分の評価を上げるための作品だと思っています。服装、言葉遣い、年収、出世スピードまで全部チェック対象。家では怒号で矯正し、外では「主人がお世話になっております」と完璧な笑顔。夫の人格は、彼女の世間体のための付属品です。",
+["夫のネクタイが曲がっているだけで帰宅後に30分説教","ママ友の旦那のスペックを把握していて、常に比較材料に使う","「恥をかくのは私なんだからね」を週3で言う"],
+["ちゃんとしてよ、恥ずかしい","○○さんの旦那さんはできてるのに"],
+"自分の意思を持つことをやめ、彼女の脳内チェックリストを生きる操り人形になる。定年後に「やっと自由だ」と思った瞬間、次は町内会デビューの指導が始まる。",
+"彼女が守りたいのは夫ではなく「評価」。先回りで褒め言葉を供給し、人前で一度だけ彼女を立てると、家での説教が2割減る。",18],
+"爆支正内":["家庭内独裁 鬼軍曹妻","この家の憲法は私です",5,
+"家の中に限り絶対君主。ルールは毎日増えるのに告知はされず、違反すると即時に怒号が飛びます。外ではおとなしいので、夫が誰かに相談しても「あんなに感じのいい奥さんが？」と信じてもらえないのが最大の地獄。",
+["食洗機の並べ方に正解が一つだけ存在する","夫の「ちょっと休憩」は即座に却下される","議論の最後は必ず「もういい、私がやる！」で強制終了"],
+["何回言ったらわかるの？","口答えしないで"],
+"家にいる時間を減らすため、なぜか残業と休日出勤が増える。会社では「家庭を顧みない人」扱い、家では「家庭に協力しない人」扱いの二重苦。",
+"ルールを紙に書き出してもらい、守れる範囲を交渉する。感情ではなく「仕様書」として扱うと怒号の回数が減る。",15],
+"爆支被外":["ママ友法廷 告発妻","被害届は、すでにグループLINEに提出済みです",4,
+"夫婦喧嘩の判決はいつも第三者に委ねます。ママ友、実家、職場の同僚、全員が陪審員。外面はいいので周囲はすっかり彼女の味方で、夫は弁明の機会すら与えられないまま有罪確定。家では怒鳴り、外では「私が悪いのかな…」と弱々しく語る二刀流。",
+["喧嘩の翌日、ママ友の視線がやけに冷たい","義母にまで「あの子を泣かせないで」と連絡が来る","夫の失言はスクショ付きで共有される"],
+["みんなもおかしいって言ってたよ","私が我慢すれば済む話なんだけどね"],
+"地域社会で「モラハラ夫」として名が通り、保育園の送迎で誰とも目が合わなくなる。本人は一度も怒鳴ったことがないのに。",
+"外の陪審員を敵に回さないこと。彼女の友人にこそ丁寧に接し、証言台で味方になってくれる人を一人だけ作る。",20],
+"爆支被内":["号泣ヒステリー管理官妻","泣きながら、あなたのスマホを見ています",5,
+"管理欲と被害者意識のハイブリッド。夫の行動を細かく監視し、少しでも想定外のことがあると叫んで泣く。外ではおとなしいので、誰も信じてくれない。夫が謝るまで泣き止まないが、謝っても「心がこもってない」で延長戦。",
+["帰宅が10分遅れただけで嗚咽まじりの着信が12件","スマホの通知が鳴るたび「誰？」と聞かれる","喧嘩の勝敗は涙の量で決まる"],
+["どうせ私のことなんてどうでもいいんでしょ！","なんで私ばっかりこんな思いしなきゃいけないの"],
+"謝罪のバリエーションが芸人並みに増える。最終的に「すみません」が口癖になり、会社でも謝りすぎて評価が下がる。",
+"感情の嵐の最中に理屈は通じない。「つらかったね」だけ言って嵐が過ぎるのを待ち、話し合いは翌日の朝食後に。",12],
+"爆甘正外":["当然の権利 おねだり女帝妻","買ってもらうのは、愛の証明であり義務です",4,
+"欲しいものは夫が与えるべき、という強固な信念の持ち主。しかも理屈が立つので「あなたの稼ぎが悪いんじゃない、使い方が悪い」と逆に説教される。外ではキラキラした良妻アピールを欠かさず、その演出費も夫持ち。",
+["誕生日・記念日・ボーナス日・なんでもない日、すべてがプレゼント日","「普通の夫は」から始まる要求リストが更新され続ける","夫の趣味は「無駄遣い」、自分の買い物は「投資」"],
+["普通これくらいしてくれるよね？","私に我慢させる気？"],
+"小遣いは月1万円台に突入し、昼食はコンビニおにぎり1個に。それでも妻のSNSには「旦那がくれたの♡」のタグが躍る。",
+"要求に「予算」という概念を持ち込む。家計を見える化して一緒に決めると、正論型ゆえに数字には意外と従う。",25],
+"爆甘正内":["逆ギレ王女妻","悪いのは私じゃなくて、怒らせたあなたです",4,
+"自分はまったく家事をしないのに、夫のやり方には全力でダメ出し。指摘されると「じゃあ全部あなたがやれば？」と論点をすり替えて逆ギレ。外ではおとなしいため、家でだけ王女陛下として君臨しています。",
+["夫が「洗濯物たまってるね」と言っただけで大噴火","自分の遅刻は「あなたが急かしたせい」","謝ったことは結婚以来一度もない"],
+["は？なんで私が悪いの？","言い方ってものがあるでしょ"],
+"何を言っても地雷になるため、家庭内では業務連絡しか話さなくなる。夫の語彙は「うん」「わかった」「ごめん」の3語に退化。",
+"指摘は「お願い」の形に包装すること。「〜してくれたら助かる」と主語を自分にすると爆発率が下がる。",22],
+"爆甘被外":["悲劇のヒロイン劇場妻","今日も主演女優賞は私のものです",4,
+"人生は彼女が主役の悲劇。夫は悪役、子どもは観客、ママ友はSNSのいいね要員。怒って泣いて、その様子を外で切なげに語るまでが一連の公演です。演技は年々うまくなり、周囲はカーテンコールで拍手を送り続けます。",
+["夫婦喧嘩のあと、意味深なポエムがインスタのストーリーに上がる","「私って不幸だよね」と言って否定待ちをする","夫の小さなミスが、彼女の語りでは大事件に脚色される"],
+["私なんて、どうせ…","こんな結婚になるなんて思わなかった"],
+"脚本上の悪役を降ろしてもらえず、何をしても「心ない夫」の台詞を当てられる。そのうち本当に心がなくなる。",
+"舞台には観客が必要。主演を認めて「大変だったね」と拍手係に回ると、公演時間が短くなる。",28],
+"爆甘被内":["情緒ジェットコースター妻","さっきまで笑ってたのに、今は泣いています",4,
+"機嫌の乱高下が絶叫マシン級。朝は甘えて、昼に泣いて、夜に怒る。原因は夫にもよく分からないし、たぶん本人にも分からない。外では落ち着いて見えるので、家の中だけが乗り放題の遊園地になっています。",
+["「なんで怒ってるの？」と聞くと、さらに怒る","「大好き」と「最低」の間隔が平均15分","夫が帰宅前に玄関で深呼吸するのが習慣化"],
+["もう知らない！","…ねえ、ぎゅってして"],
+"妻の表情を読むスキルだけが異常に発達し、会社では「空気が読める人」として重宝される。代償は自律神経。",
+"波を止めようとしないこと。安全バーを下ろしたら、余計なことを言わずにひたすら乗る。降りる時は必ず来る。",30],
+"黙支正外":["冷徹監査役 完璧主義妻","あなたの行動は、すべて監査対象です",4,
+"一切怒鳴らない。ただ静かに、正確に、冷たく、夫の欠点を数え上げます。外では「完璧な奥さん」と評判で、実際に家事も育児も完璧。その完璧さが、夫にとって逃げ場のない監獄になっています。",
+["夫の皿洗い後、黙って全部洗い直す","レシートの「なぜこれを買ったの？」が税務調査レベル","褒め言葉は一切なく、減点のみの評価制度"],
+["…で、なんでこうなったの？","前にも言ったよね。3月14日に"],
+"何をしても満点は出ないと悟り、挑戦すること自体をやめる。家庭での自己肯定感は推定マイナス。",
+"監査役には報告書が効く。先に「今日これやった」と事実を報告すると、詮索の時間が短くなる。",20],
+"黙支正内":["不機嫌ハラスメント妻","私は何も言ってない。でも分かるよね？",5,
+"通称フキハラ妻。怒鳴らない、殴らない、責めない。そのかわり、ため息・舌打ち・ドアの音・食器の音・無言で、家中の空気を完全に支配します。理由を聞くと「別に」。でも察せなければ有罪。正論を持っているので、たまに口を開いた時の一撃が致命傷になります。",
+["家に帰った瞬間、ドアの開け閉めの音で今日の天気がわかる","「怒ってる？」「怒ってない」の応酬が毎晩のルーティン","子どもまで母親の顔色をうかがう技術を身につけている"],
+["別に。","はぁ……（3秒の長いため息）"],
+"家の空気を読みすぎて、自宅にいるのにずっと出張先のホテルみたいに緊張している。駐車場の車の中で15分ぼーっとする時間が、唯一の人権。",
+"「別に」を真に受けてはいけない。かといって詰めてもいけない。具体的に一つ家事を片付け、「何か手伝えることある？」と一度だけ聞いて離脱する。",10],
+"黙支被外":["良妻の仮面 陰湿リーク妻","表では笑顔、裏ではあなたの悪評を育てています",5,
+"夫の前では静かに支配し、外では健気な良妻を演じながら、少しずつ夫の悪評を流します。直接文句を言わないので、夫は自分がどれだけ外で嫌われているか知りません。気づいた頃には、親戚中の評判が地に落ちています。",
+["義母に「あの人、最近ちょっと…」と匂わせるのが得意","夫の家事参加は外では「ほとんどしない」に圧縮される","面と向かっては一切文句を言わない"],
+["ううん、大丈夫。私が頑張ればいいから","（ママ友に）うちの人、ちょっと難しくて…"],
+"正月の親族の集まりで、なぜか自分にだけ冷たい空気が流れていることに気づく。原因は特定不能。",
+"直接話す場を意識的に作る。「最近どう？」を定期的に聞くと、外に流れていた不満が家の中で処理されるようになる。",18],
+"黙支被内":["恨み帳簿 ため息妻","2014年の件、まだ忘れていません",5,
+"夫の過去の過ちを、日付と状況つきで脳内データベースに完全保存しています。普段は黙っていますが、何かの拍子に「あの時もそうだった」と10年前の案件が出土。被害者意識に基づく管理なので、夫は永遠に借金を返し続ける債務者です。",
+["新婚旅行での失言が、いまだに年1回は掘り返される","「別にいいけど」の後に何十年分の利息が乗っている","ため息の回数で夫の罪状が増えていく"],
+["どうせまた同じことするんでしょ","あの時あなた、何て言ったか覚えてる？"],
+"新しい失敗をするたびに過去の全案件が再審請求される。墓まで持っていかれ、たぶん墓の前でも言われる。",
+"過去の件は「覚えていない」と言うと燃える。「あの時は本当に悪かった」と具体的に謝罪し、案件を一つずつ決済していくしかない。",14],
+"黙甘正外":["察して強要 品評会妻","言わなくてもわかるのが、良い夫です",3,
+"自分からは何も言わない。でも期待値は異常に高い。夫が察して動けなければ「気が利かない」と静かに減点。外では物静かで上品な奥様として通っており、夫は「いい奥さんだね」と言われるたびに笑顔が引きつります。",
+["誕生日の希望を聞くと「なんでもいい」、なんでもよくない","レストランの選択を誤ると、帰り道ずっと無言","他の夫のエピソードを静かに語って圧をかける"],
+["言わなきゃわからないの？","○○さんの旦那さん、こういうことしてくれるんだって"],
+"エスパー能力の習得を求められ続け、ついにSNSのいいね履歴から妻の欲しいものを分析するスキルを身につける。",
+"察するのは無理と割り切り、選択肢を3つ出して選ばせる。「どれがいい？」は「何がいい？」より100倍平和。",35],
+"黙甘正内":["省エネ女王 ソファ常駐妻","家事？ 私なりにやってるけど？",3,
+"家ではソファと一体化しており、移動距離は1日50メートル程度。家事分担の話になると「私だって疲れてる」「あなたの基準が高すぎる」と、なぜか理屈で反撃してきます。外ではきちんとして見えるので、その落差を知るのは夫だけ。",
+["夕飯の選択肢が「外食」「Uber」「あなたが作る」の3択","夫が掃除を始めると、スマホから目を離さずに足だけ上げる","「疲れた」が挨拶代わり"],
+["今日はもう無理","やる気がある方がやればいいじゃん"],
+"仕事から帰って家事をこなし、気づけば家政夫スキルがプロ級に。妻の友人からは「優しい旦那さんでいいね」と言われるが、優しさではなく生存本能である。",
+"責めると理屈で返される。「この家事だけは任せたい」と1つに絞って依頼すると、意外と継続する。",40],
+"黙甘被外":["インスタ虚構 キラキラ妻","フォロワーの前でだけ、私たちは幸せ夫婦です",3,
+"SNSの中の家庭は完璧。手料理、記念日、家族旅行、すべてが映え。しかし撮影が終わった瞬間に無言に戻り、夫には「私ばっかり頑張ってる」と静かな不満オーラ。外の評判と内の冷え込みの温度差で、夫は風邪をひきそうです。",
+["料理は食べる前に撮影。夫が先に箸をつけると無言の圧","旅行の目的は「撮れ高」","夫への感謝はハッシュタグにしか存在しない"],
+["ちょっと待って、まだ撮ってない","いいね、全然つかなかった…"],
+"妻のアカウントの中で「理想の旦那」を演じ続けるうちに、本当の自分がどこにいるのか分からなくなる。",
+"撮影には協力的に。カメラマンとして有能だと分かると、写真の外でも機嫌が保たれやすい。",32],
+"黙甘被内":["籠城型 メンヘラ寝室妻","鍵は閉めました。でも追いかけてきてね",4,
+"喧嘩になると寝室にこもって鍵をかける。何も言わない。出てこない。でも追いかけてこないと、それはそれで「冷たい」と認定されます。依存と被害者意識の濃縮還元で、夫はドアの前で一晩中正座することに。",
+["喧嘩のたびに寝室の鍵が閉まり、夫はソファで寝る","LINEで「もういい」とだけ送られてくる（よくない）","話し合いの前に、まず籠城の解除交渉から始まる"],
+["……放っておいて","（数時間後）なんで来てくれないの"],
+"ドア越しの交渉術が熟練の域に達し、会社のクレーム対応で異常な成果を出す。家では相変わらずソファで寝ている。",
+"ドアは無理にこじ開けない。でも完全には離れない。「ここにいるから、出てきたら話そう」と一言残すのが正解。",26]
+};
+const KEYS=Object.keys(T);
+const $=id=>document.getElementById(id);
+let ans=new Array(Q.length).fill(null),cur=0,last=null;
+
+function show(id){for(const s of["start","quiz","result"])$(s).hidden=s!==id;window.scrollTo({top:0})}
+function renderQ(){
+  const [t]=Q[cur];
+  $("prog").style.width=(cur/Q.length*100)+"%";
+  $("qno").textContent=`Q${cur+1} / ${Q.length}`;
+  $("qtext").textContent=t;
+  $("opts").innerHTML=OPT.map((o,i)=>`<button class="opt${ans[cur]===VAL[i]?" on":""}" data-v="${VAL[i]}"><span>${"◎○△▽×"[i]}</span>${o}</button>`).join("");
+  $("back").style.visibility=cur?"visible":"hidden";
+}
+function score(){
+  const s=[0,0,0,0],m=[0,0,0,0];
+  Q.forEach(([,a,d],i)=>{s[a]+=(ans[i]||0)*d;m[a]+=2});
+  return s.map((v,i)=>({pct:Math.round((v+m[i])/(2*m[i])*100),left:v>=0}));
+}
+function hankoSVG(code){
+  return `<svg class="hanko" viewBox="0 0 170 170" aria-hidden="true"><rect x="6" y="6" width="158" height="158" rx="10" fill="none" stroke="#d7261e" stroke-width="8"/>${[...code].map((c,i)=>`<text x="${i<2?118:52}" y="${i%2?146:78}" text-anchor="middle" font-family="Dela Gothic One" font-size="62" fill="#d7261e">${c}</text>`).join("")}</svg>`;
+}
+function renderResult(code,sc){
+  const t=T[code];
+  const [name,cat,spice,desc,traits,lines,fate,surv,hp]=t;
+  const d=new Date();
+  $("rdate").textContent=`鑑定日 ${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  const gauges=sc?`<div class="sec"><h3>4軸の判定</h3><div class="gauges">${sc.map((g,i)=>{const p=g.pct;const L=Math.min(p,50),W=Math.abs(p-50);return `<div class="g"><span class="${g.left?"w":""}">${AX[i][2]}</span><div class="t"><i style="left:${p>=50?50:p}%;width:${W}%"></i></div><span class="r ${g.left?"":"w"}">${AX[i][3]}</span></div>`}).join("")}</div></div>`:"";
+  $("rbody").innerHTML=`<div class="rtop"><div><div class="code">${[...code].join(" ・ ")}</div><h2 class="rname">${name}</h2><p class="catch">${cat}</p></div>${hankoSVG(code)}</div>
+  <div class="sec"><h3>辛辣度</h3><div class="spice">${"●".repeat(spice)}${"○".repeat(5-spice)}</div></div>
+  <div class="sec"><h3>鑑定結果</h3><p>${desc}</p></div>
+  <div class="sec"><h3>よくある行動</h3><ul class="tr">${traits.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <div class="sec"><h3>口癖</h3><div class="quote">${lines.map(x=>`<q>${x}</q>`).join("")}</div></div>
+  <div class="sec"><h3>夫の残りHP</h3><div class="hp"><div class="t"><i style="width:${hp}%"></i></div><b>${hp}%</b></div></div>
+  <div class="sec"><h3>夫の末路</h3><p>${fate}</p></div>
+  <div class="sec"><h3>夫の生存戦略</h3><p>${surv}</p></div>${gauges}`;
+  requestAnimationFrame(()=>document.querySelector(".hanko").classList.add("go"));
+  const txt=`嫁タイプ診断の結果は【${name}】（${code}）でした。「${cat}」 夫の残りHP ${hp}%`;
+  $("xshare").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(txt+" #辛辣嫁診断");
+  $("copy").dataset.t=txt;
+  document.querySelectorAll(".card").forEach(c=>c.classList.toggle("me",c.dataset.k===last));
+}
+function finish(){
+  const sc=score();
+  const code=sc.map((g,i)=>AX[i][g.left?0:1]).join("");
+  last=code;
+  try{localStorage.setItem("yome-last",code)}catch(e){}
+  show("result");renderResult(code,sc);
+}
+$("go").onclick=()=>{ans.fill(null);cur=0;show("quiz");renderQ()};
+$("retry").onclick=$("go").onclick;
+$("opts").onclick=e=>{
+  const b=e.target.closest(".opt");if(!b)return;
+  ans[cur]=+b.dataset.v;
+  document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o===b));
+  setTimeout(()=>{if(cur<Q.length-1){cur++;renderQ()}else finish()},180);
+};
+$("back").onclick=()=>{if(cur>0){cur--;renderQ()}};
+document.addEventListener("keydown",e=>{
+  if($("quiz").hidden)return;
+  const n="12345".indexOf(e.key);if(n>=0)$("opts").children[n].click();
+  if(e.key==="Backspace")$("back").click();
+});
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("copy").dataset.t);$("toast").textContent="コピーしました"}
+  catch(e){$("toast").textContent="コピーできませんでした。結果を長押しで選択してください"}
+};
+$("list").innerHTML=KEYS.map(k=>`<button class="card" data-k="${k}"><span class="code">${k}</span><b>${T[k][0]}</b><small>${T[k][1]}</small></button>`).join("");
+$("list").onclick=e=>{
+  const c=e.target.closest(".card");if(!c)return;
+  show("result");renderResult(c.dataset.k,null);
+};
+try{last=localStorage.getItem("yome-last")}catch(e){}
+}
+</script>
+</body>
+</html>
