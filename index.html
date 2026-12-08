@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff7a9c">
+<title>ムカポ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">ムカポ<span>ムカッとしたらポイント</span></div>
+  <div class="wallet" id="wallet"><small>所持</small><b id="balance">0</b><small>pt</small></div>
+</header>
+
+<main>
+  <!-- 記録 -->
+  <section class="view active" id="view-record">
+    <div class="card">
+      <h2>なにがあった？</h2>
+      <textarea id="memo-text" rows="4" placeholder="例：脱いだ靴下がまたソファの上にあった"></textarea>
+
+      <h3>ムカ度</h3>
+      <div class="levels" id="levels"></div>
+
+      <h3>ジャンル</h3>
+      <div class="tags" id="tags"></div>
+
+      <button class="primary big" id="btn-save">記録してポイントゲット</button>
+      <p class="hint" id="streak-hint"></p>
+    </div>
+
+    <div class="card">
+      <h2>これまでのムカッ <small id="memo-count"></small></h2>
+      <ul class="memos" id="memo-list"></ul>
+    </div>
+  </section>
+
+  <!-- ガチャ -->
+  <section class="view" id="view-gacha">
+    <div class="card center">
+      <h2>ごほうびガチャ</h2>
+      <div class="machine" id="machine">
+        <div class="globe">
+          <span class="cap c1"></span><span class="cap c2"></span><span class="cap c3"></span>
+          <span class="cap c4"></span><span class="cap c5"></span><span class="cap c6"></span>
+        </div>
+        <div class="body"><div class="knob" id="knob"></div><div class="slot"></div></div>
+      </div>
+      <div class="gacha-btns">
+        <button class="primary" id="btn-gacha1">1回まわす<small id="cost1"></small></button>
+        <button class="primary alt" id="btn-gacha10">10連<small id="cost10"></small></button>
+      </div>
+      <p class="hint">10連はSR以上が1つ確定！</p>
+      <details class="rates">
+        <summary>排出率と中身</summary>
+        <div id="rate-table"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 交換所 -->
+  <section class="view" id="view-shop">
+    <div class="card">
+      <h2>交換所 <small>確実にほしいならこっち</small></h2>
+      <ul class="shop" id="shop-list"></ul>
+    </div>
+  </section>
+
+  <!-- チケット -->
+  <section class="view" id="view-tickets">
+    <div class="card">
+      <h2>ごほうびチケット</h2>
+      <p class="hint">夫に見せて使ってもらおう。使ったら「使う」でハンコ。</p>
+      <div class="filter">
+        <button class="chip on" data-filter="unused">未使用</button>
+        <button class="chip" data-filter="used">使用済み</button>
+      </div>
+      <ul class="tickets" id="ticket-list"></ul>
+    </div>
+  </section>
+
+  <!-- 設定 -->
+  <section class="view" id="view-settings">
+    <div class="card">
+      <h2>ごほうびの中身を編集</h2>
+      <p class="hint">ガチャの景品と交換所の商品を自由に変えられます。</p>
+      <h3>ガチャ景品</h3>
+      <ul class="edit-list" id="edit-prizes"></ul>
+      <div class="add-row">
+        <input id="new-prize-emoji" placeholder="🎁" maxlength="4" class="emoji-in">
+        <input id="new-prize-name" placeholder="景品名">
+        <select id="new-prize-rarity"><option>N</option><option>R</option><option>SR</option><option>SSR</option></select>
+        <button id="btn-add-prize">追加</button>
+      </div>
+      <h3>交換所</h3>
+      <ul class="edit-list" id="edit-shop"></ul>
+      <div class="add-row">
+        <input id="new-shop-emoji" placeholder="🎁" maxlength="4" class="emoji-in">
+        <input id="new-shop-name" placeholder="商品名">
+        <input id="new-shop-cost" type="number" placeholder="pt" class="num-in">
+        <button id="btn-add-shop">追加</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>データ</h2>
+      <p class="hint">データはこの端末のブラウザに保存されます。機種変更前はバックアップを。</p>
+      <div class="row-btns">
+        <button id="btn-export">バックアップを保存</button>
+        <label class="btn-like">復元<input type="file" id="file-import" accept="application/json" hidden></label>
+      </div>
+      <button class="danger" id="btn-reset">全部リセット</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab on" data-view="record"><span>📝</span>記録</button>
+  <button class="tab" data-view="gacha"><span>🎰</span>ガチャ</button>
+  <button class="tab" data-view="shop"><span>🛍️</span>交換所</button>
+  <button class="tab" data-view="tickets"><span>🎟️</span>チケット<i class="badge" id="ticket-badge"></i></button>
+  <button class="tab" data-view="settings"><span>⚙️</span>設定</button>
+</nav>
+
+<!-- 演出用オーバーレイ -->
+<div class="overlay" id="overlay" hidden>
+  <div class="reveal" id="reveal"></div>
+</div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>
