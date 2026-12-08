@@ -356,10 +356,10 @@ function revealResults(results, best) {
 }
 
 /* ================= 交換所 / チケット ================= */
-function buy(id) {
+async function buy(id) {
   const item = state.shop.find(s => s.id === id);
   if (!item || state.balance < item.cost) return;
-  if (!confirm(`${item.emoji} ${item.name}\n${item.cost}pt で交換しますか？`)) return;
+  if (!await ask(`${item.emoji} ${item.name}\n${item.cost}pt で交換しますか？`)) return;
   addPoints(-item.cost);
   state.tickets.push({ id: uid(), name: item.name, emoji: item.emoji, rarity: null, ts: Date.now(), source: 'shop' });
   save(); renderAll();
@@ -374,10 +374,10 @@ function buy(id) {
   confetti(90); vibrate(40);
 }
 
-function useTicket(id) {
+async function useTicket(id) {
   const t = state.tickets.find(x => x.id === id);
   if (!t || t.usedAt) return;
-  if (!confirm(`「${t.name}」を使いますか？\n（夫に見せてから押してね）`)) return;
+  if (!await ask(`「${t.name}」を使いますか？\n（夫に見せてから押してね）`, '使う')) return;
   t.usedAt = Date.now();
   save(); renderTickets();
   ticketFilter = 'used';
@@ -385,6 +385,19 @@ function useTicket(id) {
   renderTickets();
   vibrate([20, 30, 60]);
   toast('ポンッ！使用済みにしました');
+}
+
+/* ================= 確認ダイアログ ================= */
+function ask(msg, okLabel = 'OK') {
+  return new Promise(resolve => {
+    const d = $('#dialog');
+    $('#dialog-msg').textContent = msg;
+    $('#dialog-ok').textContent = okLabel;
+    d.hidden = false;
+    const done = v => { d.hidden = true; $('#dialog-ok').onclick = $('#dialog-cancel').onclick = null; resolve(v); };
+    $('#dialog-ok').onclick = () => done(true);
+    $('#dialog-cancel').onclick = () => done(false);
+  });
 }
 
 /* ================= オーバーレイ・演出 ================= */
@@ -447,10 +460,11 @@ document.addEventListener('click', e => {
   else if (d.tag) { selTag = d.tag; renderTags(); }
   else if (d.del) {
     const m = state.memos.find(x => x.id === d.del);
-    if (m && confirm(`この記録を削除しますか？\n（もらった ${m.gain}pt も差し引かれます）`)) {
+    if (m) ask(`この記録を削除しますか？\n（もらった ${m.gain}pt も差し引かれます）`, '削除').then(ok => {
+      if (!ok) return;
       state.memos = state.memos.filter(x => x.id !== d.del);
       addPoints(-m.gain); save(); renderAll();
-    }
+    });
   }
   else if (d.buy) buy(d.buy);
   else if (d.use) useTicket(d.use);
@@ -502,14 +516,14 @@ $('#file-import').onchange = async e => {
   try {
     const data = JSON.parse(await f.text());
     if (!Array.isArray(data.memos) || typeof data.balance !== 'number') throw new Error('bad');
-    if (!confirm('今のデータをバックアップの内容で置き換えますか？')) return;
+    if (!await ask('今のデータをバックアップの内容で置き換えますか？', '置き換える')) return;
     state = { ...freshState(), ...data };
     save(); renderAll(); toast('復元しました');
   } catch (err) { toast('バックアップファイルを読めませんでした'); }
   e.target.value = '';
 };
-$('#btn-reset').onclick = () => {
-  if (!confirm('記録・ポイント・チケットを全部消します。本当にいい？')) return;
+$('#btn-reset').onclick = async () => {
+  if (!await ask('記録・ポイント・チケットを全部消します。本当にいい？', '全部消す')) return;
   state = freshState(); save(); renderAll(); toast('リセットしました');
 };
 

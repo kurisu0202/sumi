@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff7a9c">
 <title>ムカポ</title>
+<meta name="claude:search" content="夫にイラッとしたことを記録するとポイントがたまる、スマホ向けのメモアプリ。ムカ度に応じてポイントを獲得し、カプセルガチャや交換所で服や家事免除などのごほうびチケットに替えられる。ピンク系のかわいい見た目で、ガチャの演出や紙吹雪つき。ポイントカード、ごほうびアプリ。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -125,6 +126,12 @@
 <!-- 演出用オーバーレイ -->
 <div class="overlay" id="overlay" hidden>
   <div class="reveal" id="reveal"></div>
+</div>
+<div class="overlay dialog" id="dialog" hidden>
+  <div class="dialog-box">
+    <p id="dialog-msg"></p>
+    <div class="row-btns"><button id="dialog-cancel">やめる</button><button class="primary" id="dialog-ok">OK</button></div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
